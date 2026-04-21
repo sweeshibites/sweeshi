@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweeshi - Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sweeshi: {
+                            orange: '#f8a107',
+                            red: '#e94939',
+                            darkred: '#9b241a',
+                            yellow: '#ffc65f',
+                            cream: '#fffdfa',
+                            soft: '#fff4e6'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #fffdfa;
+            color: #5c2b1a;
+        }
+        .sweeshi-gradient {
+            background: linear-gradient(135deg, #f8a107 0%, #e94939 100%);
+        }
+        .sidebar-item:hover {
+            background-color: rgba(248, 161, 7, 0.1);
+        }
+        .active-tab {
+            background-color: #f8a107;
+            color: white !important;
+            box-shadow: 0 4px 15px rgba(248, 161, 7, 0.3);
+        }
+        .ai-card {
+            background: linear-gradient(135deg, #9b241a 0%, #e94939 100%);
+            box-shadow: 0 15px 30px rgba(155, 36, 26, 0.2);
+        }
+        .glass-header {
+            background: rgba(255, 253, 250, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #ffedcc;
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #f8a107;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-72 bg-white border-r border-orange-100 hidden md:flex flex-col transition-all">
+            <div class="p-6">
+                <!-- LOGO AREA (SIDEBAR) -->
+                <div class="flex items-center gap-3 mb-10 group">
+                    <div class="w-12 h-12 bg-sweeshi-orange rounded-xl flex items-center justify-center overflow-hidden shadow-lg shadow-orange-100">
+                        <!-- Ganti URL src di bawah ini dengan link logo Anda -->
+                        <img src="Sweeshi Logo.png" alt="Sweeshi Logo" class="w-full h-full object-cover" onerror="this.innerHTML='<i data-lucide=\'utensils\' class=\'w-6 h-6 text-white\'></i>'">
+                    </div>
+                    <div>
+                        <span class="text-2xl font-extrabold text-sweeshi-darkred tracking-tighter">Sweeshi<span class="text-sweeshi-red">.</span></span>
+                        <p class="text-[10px] text-sweeshi-orange font-bold uppercase tracking-widest">Sweet Sushi</p>
+                    </div>
+                </div>
+                
+                <nav class="space-y-2">
+                    <button onclick="showPage('dashboard')" id="nav-dashboard" class="sidebar-item active-tab flex items-center gap-3 w-full p-4 rounded-xl text-sweeshi-darkred transition-all font-semibold text-base">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Ringkasan
+                    </button>
+                    <button onclick="showPage('inventory')" id="nav-inventory" class="sidebar-item flex items-center gap-3 w-full p-4 rounded-xl text-sweeshi-darkred transition-all font-semibold text-base">
+                        <i data-lucide="box" class="w-5 h-5"></i> Stok Bahan
+                    </button>
+                    <button onclick="showPage('production')" id="nav-production" class="sidebar-item flex items-center gap-3 w-full p-4 rounded-xl text-sweeshi-darkred transition-all font-semibold text-base">
+                        <i data-lucide="calculator" class="w-5 h-5"></i> Produksi
+                    </button>
+                </nav>
+            </div>
+            
+            <div class="mt-auto p-5">
+                <div class="ai-card rounded-2xl p-5 text-white">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="cpu" class="w-4 h-4 text-sweeshi-yellow"></i>
+                        <p class="text-sweeshi-yellow text-[10px] font-bold uppercase tracking-wider">Status AI</p>
+                    </div>
+                    <p id="ai-status-text" class="text-xs font-medium opacity-90 leading-snug">Sistem siap memantau stok.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="flex-1 overflow-y-auto custom-scrollbar">
+            <header class="glass-header sticky top-0 z-50 p-4 flex justify-between items-center px-8">
+                <div class="flex items-center gap-4">
+                    <!-- LOGO AREA (MOBILE/TOP BAR) -->
+                    <div class="md:hidden w-8 h-8 bg-sweeshi-orange rounded-lg overflow-hidden">
+                         <img src="https://via.placeholder.com/150/f8a107/white?text=S" alt="Logo" class="w-full h-full object-cover">
+                    </div>
+                    <h2 id="page-title" class="text-xl font-bold text-sweeshi-darkred">Manajemen Operasional</h2>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="px-4 py-2 bg-sweeshi-soft rounded-full border border-sweeshi-orange/20 flex items-center gap-2">
+                        <div class="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                        <span class="text-[10px] font-bold text-sweeshi-orange uppercase">Online</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-sweeshi-red flex items-center justify-center text-white">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8 max-w-6xl mx-auto">
+                <!-- Dashboard -->
+                <div id="page-dashboard" class="page-content space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-2xl border border-orange-50 shadow-sm">
+                            <p class="text-sweeshi-orange text-[11px] font-bold uppercase mb-1">Total Penjualan</p>
+                            <h3 id="dash-total-sales" class="text-3xl font-extrabold text-sweeshi-darkred">Rp 0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-orange-50 shadow-sm">
+                            <p class="text-sweeshi-red text-[11px] font-bold uppercase mb-1">Bahan Kritis</p>
+                            <h3 class="text-3xl font-extrabold text-sweeshi-red" id="alert-count">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-2xl border border-orange-50 shadow-sm">
+                            <p class="text-sweeshi-orange text-[11px] font-bold uppercase mb-1">Total Produksi</p>
+                            <h3 id="dash-total-production" class="text-3xl font-extrabold text-sweeshi-darkred">0 <span class="text-sm font-medium opacity-50">Porsi</span></h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                        <div class="lg:col-span-3 bg-white p-8 rounded-3xl border border-orange-50 shadow-sm flex flex-col h-[400px]">
+                            <div class="flex justify-between items-center mb-4">
+                                <h4 class="font-bold text-lg text-sweeshi-darkred flex items-center gap-2">
+                                    <i data-lucide="bar-chart" class="text-sweeshi-orange w-5 h-5"></i> Level Persediaan
+                                </h4>
+                            </div>
+                            <div class="flex-1 min-h-0 w-full">
+                                <canvas id="stockChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="lg:col-span-2 ai-card p-8 rounded-3xl text-white flex flex-col justify-between h-[400px]">
+                            <div>
+                                <div class="flex items-center gap-2 mb-4">
+                                    <i data-lucide="sparkles" class="text-sweeshi-yellow w-5 h-5"></i>
+                                    <span class="font-bold uppercase tracking-widest text-xs">AI Insight</span>
+                                </div>
+                                <p id="ai-insight-box" class="text-base lg:text-lg leading-relaxed text-sweeshi-soft font-medium">"Menganalisis data..."</p>
+                            </div>
+                            <button onclick="getAIInsight()" class="mt-6 w-full py-4 bg-sweeshi-yellow text-sweeshi-darkred rounded-xl font-bold text-sm uppercase tracking-wider hover:brightness-105 active:scale-95 transition-all">Segarkan Data</button>
+                        </div>
+                    </div>
+
+                    <!-- History Penjualan -->
+                    <div class="bg-white rounded-3xl border border-orange-50 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-orange-50 flex justify-between items-center">
+                            <h4 class="font-bold text-lg text-sweeshi-darkred flex items-center gap-2">
+                                <i data-lucide="history" class="text-sweeshi-orange w-5 h-5"></i> Riwayat Produksi & Penjualan
+                            </h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-sweeshi-soft text-[10px] font-bold text-sweeshi-orange uppercase tracking-widest">
+                                    <tr>
+                                        <th class="p-4 px-6">Waktu</th>
+                                        <th class="p-4 px-6">Varian</th>
+                                        <th class="p-4 px-6">Qty</th>
+                                        <th class="p-4 px-6">Total Harga</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sales-history-list" class="text-sm">
+                                    <tr>
+                                        <td colspan="4" class="p-10 text-center text-sweeshi-darkred opacity-40 italic">Belum ada aktivitas hari ini</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inventory -->
+                <div id="page-inventory" class="page-content hidden">
+                    <div class="bg-white rounded-3xl border border-orange-50 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-orange-50 flex justify-between items-center">
+                            <h4 class="font-bold text-xl text-sweeshi-darkred">Inventori Bahan</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-sweeshi-soft text-[14px] font-bold text-sweeshi-orange uppercase tracking-widest">
+                                    <tr>
+                                        <th class="p-6">Bahan Baku</th>
+                                        <th class="p-6">Stok</th>
+                                        <th class="p-6">Unit</th>
+                                        <th class="p-6">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventory-list" class="text-base"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Production -->
+                <div id="page-production" class="page-content hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-white p-10 rounded-3xl border border-orange-50 shadow-sm">
+                            <h4 class="font-bold text-xl text-sweeshi-darkred mb-8">Kalkulator Masak</h4>
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-sweeshi-orange uppercase mb-2">Varian Buah</label>
+                                    <select id="prod-variant" onchange="calculateCost()" class="w-full p-4 rounded-xl bg-sweeshi-soft border-2 border-transparent font-semibold text-sweeshi-darkred outline-none">
+                                        <option value="Mangga">Mangga</option>
+                                        <option value="Kiwi">Kiwi</option>
+                                        <option value="Buah Naga">Buah Naga</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="px-2">
+                                    <label class="block text-[10px] font-bold text-sweeshi-orange uppercase mb-1">Isian (Mix)</label>
+                                    <p class="text-sm font-bold text-sweeshi-darkred flex items-center gap-2">
+                                        <i data-lucide="check-circle" class="w-4 h-4 text-green-500"></i> Nangka + Strawberry
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[10px] font-bold text-sweeshi-orange uppercase mb-2">Target Porsi</label>
+                                    <input type="number" id="prod-qty" oninput="calculateCost()" value="10" min="1" class="w-full p-4 rounded-xl bg-sweeshi-soft border-2 border-transparent font-bold text-sweeshi-darkred outline-none">
+                                </div>
+                                <button onclick="recordProduction()" class="w-full py-5 sweeshi-gradient text-white rounded-xl font-bold uppercase tracking-widest text-sm shadow-lg shadow-red-500/20 active:scale-95 transition-all">Selesaikan & Catat Penjualan</button>
+                            </div>
+                        </div>
+
+                        <div class="ai-card p-10 rounded-3xl text-white flex flex-col justify-between">
+                            <div>
+                                <p class="text-sweeshi-yellow text-[10px] font-bold uppercase mb-2">Estimasi Omzet Penjualan</p>
+                                <h2 id="res-total-sell" class="text-4xl font-black mb-6">Rp 0</h2>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-4 bg-white/10 rounded-2xl border border-white/10">
+                                        <p class="text-[9px] font-bold text-sweeshi-yellow uppercase">HPP / Unit</p>
+                                        <p id="res-unit" class="text-lg font-bold">Rp 0</p>
+                                    </div>
+                                    <div class="p-4 bg-white/10 rounded-2xl border border-white/10">
+                                        <p class="text-[9px] font-bold text-sweeshi-yellow uppercase">Harga Jual / Unit</p>
+                                        <p id="res-sell" class="text-lg font-bold">Rp 0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="prod-advice" class="mt-8 text-xs font-medium text-sweeshi-soft italic opacity-80 leading-relaxed text-center">Menyelesaikan produksi akan otomatis memotong stok dan mencatat transaksi ke dalam riwayat penjualan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        let inventoryData = [
+            { id: 0, name: "Beras Ketan", cat: "Utama", stock: 12, unit: "Kg", price: 18000, low: 5 },
+            { id: 1, name: "Santan", cat: "Utama", stock: 8, unit: "Ltr", price: 15000, low: 3 },
+            { id: 2, name: "Mangga", cat: "Buah", stock: 15, unit: "Kg", price: 28000, low: 5 },
+            { id: 3, name: "Kiwi", cat: "Buah", stock: 4.5, unit: "Kg", price: 65000, low: 2 },
+            { id: 4, name: "Buah Naga", cat: "Buah", stock: 6, unit: "Kg", price: 30000, low: 3 },
+            { id: 5, name: "Nangka", cat: "Isian", stock: 10, unit: "Kg", price: 25000, low: 4 },
+            { id: 6, name: "Strawberry", cat: "Isian", stock: 1.5, unit: "Kg", price: 75000, low: 3 }
+        ];
+
+        let salesHistory = [];
+        let totalSalesAmount = 0;
+        let totalProductionQty = 0;
+        let chart;
+
+        window.showPage = (id) => {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active-tab'));
+            document.getElementById(`page-${id}`).classList.remove('hidden');
+            document.getElementById(`nav-${id}`).classList.add('active-tab');
+            updateUI();
+            lucide.createIcons();
+        };
+
+        function updateUI() {
+            renderInventoryTable();
+            renderDashboardStats();
+            renderSalesHistory();
+            initChart();
+            generateAIInsight();
+            calculateCost();
+        }
+
+        function renderDashboardStats() {
+            document.getElementById('dash-total-sales').textContent = `Rp ${totalSalesAmount.toLocaleString('id-ID')}`;
+            document.getElementById('dash-total-production').innerHTML = `${totalProductionQty} <span class="text-sm font-medium opacity-50">Porsi</span>`;
+            const lowItems = inventoryData.filter(i => i.stock < i.low).length;
+            document.getElementById('alert-count').textContent = lowItems;
+        }
+
+        function renderSalesHistory() {
+            const list = document.getElementById('sales-history-list');
+            if (salesHistory.length === 0) {
+                list.innerHTML = `<tr><td colspan="4" class="p-10 text-center text-sweeshi-darkred opacity-40 italic">Belum ada aktivitas hari ini</td></tr>`;
+                return;
+            }
+            
+            list.innerHTML = salesHistory.map(s => `
+                <tr class="border-b border-orange-50 hover:bg-sweeshi-soft transition-colors">
+                    <td class="p-4 px-6 text-sweeshi-darkred/60 font-medium">${s.time}</td>
+                    <td class="p-4 px-6 font-bold text-sweeshi-darkred">${s.variant} <span class="text-[10px] text-sweeshi-orange ml-1">(Mix)</span></td>
+                    <td class="p-4 px-6 font-semibold">${s.qty}</td>
+                    <td class="p-4 px-6 font-black text-green-600">Rp ${s.total.toLocaleString('id-ID')}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderInventoryTable() {
+            const list = document.getElementById('inventory-list');
+            list.innerHTML = inventoryData.map(i => `
+                <tr class="border-b border-orange-50 hover:bg-sweeshi-soft transition-colors">
+                    <td class="p-6 font-semibold text-sweeshi-darkred text-lg">${i.name}</td>
+                    <td class="p-6">
+                        <input type="number" step="0.1" value="${i.stock}" 
+                               onchange="updateStockValue(${i.id}, this.value)"
+                               class="w-24 p-2 bg-white border border-orange-100 rounded-lg font-bold text-sweeshi-orange text-center outline-none focus:border-sweeshi-orange text-lg">
+                    </td>
+                    <td class="p-6 text-base text-sweeshi-orange font-bold uppercase">${i.unit}</td>
+                    <td class="p-6">
+                        <span class="px-4 py-1.5 rounded-full text-[12px] font-black uppercase tracking-wider ${i.stock < i.low ? 'bg-red-100 text-sweeshi-red' : 'bg-green-100 text-green-700'}">
+                            ${i.stock < i.low ? 'Kritis' : 'Aman'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.updateStockValue = (id, newVal) => {
+            const index = inventoryData.findIndex(item => item.id === id);
+            inventoryData[index].stock = Math.max(0, parseFloat(newVal) || 0);
+            updateUI();
+        };
+
+        function initChart() {
+            const canvasElement = document.getElementById('stockChart');
+            if (!canvasElement) return;
+            const ctx = canvasElement.getContext('2d');
+            if(chart) chart.destroy();
+            
+            const gradientSafe = ctx.createLinearGradient(0, 0, 0, 300);
+            gradientSafe.addColorStop(0, '#f8a107');
+            gradientSafe.addColorStop(1, '#ffc65f');
+
+            const gradientDanger = ctx.createLinearGradient(0, 0, 0, 300);
+            gradientDanger.addColorStop(0, '#e94939');
+            gradientDanger.addColorStop(1, '#9b241a');
+
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: inventoryData.map(f => f.name),
+                    datasets: [{
+                        label: 'Stok',
+                        data: inventoryData.map(f => f.stock),
+                        backgroundColor: inventoryData.map(f => f.stock < f.low ? gradientDanger : gradientSafe),
+                        borderRadius: 8,
+                        barThickness: 28,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#9b241a',
+                            titleFont: { family: 'Poppins', size: 14 },
+                            bodyFont: { family: 'Poppins', size: 12 },
+                            padding: 12,
+                            cornerRadius: 10
+                        }
+                    },
+                    scales: { 
+                        y: { 
+                            beginAtZero: true,
+                            grid: { color: '#fff4e6', drawBorder: false },
+                            ticks: { 
+                                color: '#9b241a',
+                                font: { family: 'Poppins', weight: '600', size: 11 },
+                                padding: 10
+                            }
+                        },
+                        x: { 
+                            ticks: { 
+                                color: '#5c2b1a', 
+                                font: { family: 'Poppins', weight: '600', size: 11 },
+                                autoSkip: false,
+                                maxRotation: 45, 
+                                minRotation: 45,
+                                padding: 5
+                            }, 
+                            grid: { display: false } 
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateAIInsight() {
+            const lowItems = inventoryData.filter(i => i.stock < i.low);
+            const insightBox = document.getElementById('ai-insight-box');
+            const statusText = document.getElementById('ai-status-text');
+
+            if (lowItems.length > 0) {
+                insightBox.textContent = `Analisis: Stok ${lowItems[0].name} sedang kritis. Segera siapkan pasokan agar produksi tidak terhambat.`;
+                statusText.textContent = `${lowItems.length} item butuh perhatian.`;
+            } else {
+                insightBox.textContent = "Analisis: Stok bahan dasar, buah, dan isian mix aman. Kamu punya persediaan yang cukup untuk produksi hari ini!";
+                statusText.textContent = "Sistem optimal.";
+            }
+        }
+
+        window.calculateCost = () => {
+            const fruit = document.getElementById('prod-variant')?.value || 'Mangga';
+            const qtyInput = document.getElementById('prod-qty');
+            const qty = parseInt(qtyInput?.value) || 0;
+            
+            // HPP Dasar (Beras + Santan + Buah)
+            let baseHpp = 9500;
+            if (fruit === 'Mangga') baseHpp = 10000;
+            if (fruit === 'Buah Naga') baseHpp = 11000;
+            if (fruit === 'Kiwi') baseHpp = 13000;
+            
+            // Karena MIX (otomatis nambah biaya nangka & strawberry)
+            baseHpp += 1500; 
+            
+            // Harga Jual (Margin sekitar 100% lebih)
+            const sellPrice = Math.ceil((baseHpp * 2.1) / 1000) * 1000;
+            const totalSell = sellPrice * qty;
+            
+            const totalSellEl = document.getElementById('res-total-sell');
+            const resUnitEl = document.getElementById('res-unit');
+            const resSellEl = document.getElementById('res-sell');
+
+            if (totalSellEl) totalSellEl.textContent = `Rp ${totalSell.toLocaleString('id-ID')}`;
+            if (resUnitEl) resUnitEl.textContent = `Rp ${baseHpp.toLocaleString('id-ID')}`;
+            if (resSellEl) resSellEl.textContent = `Rp ${sellPrice.toLocaleString('id-ID')}`;
+            
+            return { fruit, qty, sellPrice, totalSell };
+        };
+
+        window.recordProduction = () => {
+            const { fruit, qty, sellPrice, totalSell } = calculateCost();
+            if (qty <= 0) return;
+            
+            // Cek ketersediaan stok sebelum potong
+            let stockEnough = true;
+            inventoryData.forEach(item => {
+                let needed = 0;
+                if (item.name === "Beras Ketan") needed = (0.1 * qty);
+                if (item.name === "Santan") needed = (0.05 * qty);
+                if (item.name === "Nangka") needed = (0.02 * qty);
+                if (item.name === "Strawberry") needed = (0.015 * qty);
+                if (item.name === fruit) needed = (0.08 * qty);
+                
+                if (item.stock < needed) stockEnough = false;
+            });
+
+            if (!stockEnough) {
+                alert("Stok tidak cukup untuk jumlah produksi ini!");
+                return;
+            }
+
+            // Potong Stok
+            inventoryData.forEach(item => {
+                if (item.name === "Beras Ketan") item.stock -= (0.1 * qty);
+                if (item.name === "Santan") item.stock -= (0.05 * qty);
+                if (item.name === "Nangka") item.stock -= (0.02 * qty);
+                if (item.name === "Strawberry") item.stock -= (0.015 * qty);
+                if (item.name === fruit) item.stock -= (0.08 * qty);
+            });
+            
+            inventoryData = inventoryData.map(i => ({ ...i, stock: Math.max(0, parseFloat(i.stock.toFixed(2))) }));
+            
+            // Catat ke riwayat penjualan
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+            
+            salesHistory.unshift({
+                time: timeStr,
+                variant: fruit,
+                qty: qty,
+                total: totalSell
+            });
+
+            totalSalesAmount += totalSell;
+            totalProductionQty += qty;
+
+            updateUI();
+            
+            // Feedback sukses
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = "Berhasil Dicatat!";
+            btn.classList.replace('sweeshi-gradient', 'bg-green-600');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.replace('bg-green-600', 'sweeshi-gradient');
+                showPage('dashboard');
+            }, 1000);
+        };
+
+        window.getAIInsight = () => updateUI();
+        window.onload = () => showPage('dashboard');
+    </script>
+</body>
+</html>
